@@ -1,0 +1,6 @@
+name: tricolor
+stacks:
+- path: '**'
+  stack: flutter
+  root: ''
+  status: registered
