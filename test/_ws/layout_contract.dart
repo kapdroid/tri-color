@@ -141,7 +141,8 @@ bool _isClipped(RenderBox box, Rect rect) {
       // A flex is not a clipper — Flutter paints the overflow and stripes it in debug — but a
       // child outside a flex's bounds IS the overflow bug, so it bounds this question in the
       // way that matters.
-      final bounding = node is RenderClipRect ||
+      final bounding =
+          node is RenderClipRect ||
           node is RenderClipRRect ||
           node is RenderClipOval ||
           node is RenderClipPath ||
