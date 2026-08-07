@@ -1,6 +1,7 @@
 {
   "flutter": {
-    "coverage_total_line": 92.31
+    "coverage_total_line": 92.31,
+    "flow_edge_coverage": 100.0
   },
-  "_updated_by": "ws register"
+  "_updated_by": "kapdroid-workspace-7yi.1"
 }
