@@ -12,11 +12,18 @@
 // six flows on a device. Everything that is not a `path:` — `initialLocation` here, the route each
 // button asks for in `HomeScreen` — reads the constant.
 //
-// Why `context.push` and never `context.go`. `go` replaces the current location; `push` stacks it.
-// Each colour screen ends in a bare `BackButton`, which calls `Navigator.maybePop`, so after a
-// `go` there is nothing underneath to pop to: the pop silently does nothing, and the three
-// `--[go back]--> /` edges fail on the emulator, on the last tier, after every screen has merged.
-// `test/app/app_test.dart::popping a colour route returns to home` is what holds this.
+// Why `context.push` and never `context.go` out of home. `go` replaces the current location;
+// `push` stacks it. Every colour screen leaves by popping the enclosing `Navigator` and by
+// nothing else — red's `BackButton` is bare, so pressing it calls `Navigator.maybePop`, while
+// green's and blue's pass `onPressed: () => Navigator.of(context).pop()`. Three screens, one
+// mechanism, spelled two ways. So after a `go` there is nothing underneath for any of them to
+// return to, and the three `--[go back]--> /` edges fail on the emulator, on the last tier,
+// after every screen has merged. `test/app/app_test.dart::popping a colour route returns to
+// home` is what holds this.
+//
+// The one place that does `go` is `errorBuilder`, and for the same reason read the other way
+// round: an unmatched location has nothing beneath it either, so the way home has to replace it
+// rather than stack on it — a push would leave the dead location one back gesture away.
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -45,6 +52,15 @@ class TricolorApp extends StatefulWidget {
 class _TricolorAppState extends State<TricolorApp> {
   late final GoRouter _router = GoRouter(
     initialLocation: Routes.home,
+    // Everything the table below does not match. No affordance in the app leads here, so this
+    // is reached exactly one way: a location typed into a web address bar. Without an
+    // `errorBuilder` go_router renders its own error page — an exception and a stack trace,
+    // with nothing on it that gets the user back into the app.
+    errorBuilder: (BuildContext context, GoRouterState state) =>
+        _UnmatchedLocationScreen(
+          location: state.uri.toString(),
+          onGoHome: () => context.go(Routes.home),
+        ),
     routes: <RouteBase>[
       GoRoute(
         path: '/',
@@ -90,4 +106,60 @@ class _TricolorAppState extends State<TricolorApp> {
   @override
   Widget build(BuildContext context) =>
       MaterialApp.router(routerConfig: _router);
+}
+
+/// What an unmatched location gets instead of go_router's default error page: the location that
+/// matched nothing, said plainly, and one control that leaves it.
+///
+/// Private, and not under `lib/features/**/presentation/`, because it is not a screen of the
+/// app: it has no route, no affordance leads to it, and it is not a node of the flow graph. It
+/// belongs to the router that builds it, and `test/app/app_test.dart::an unmatched location
+/// lands on a page that can get home` is what reaches it.
+///
+/// Keyed rather than found by its copy — `unmatchedLocation` and `goHomeButton` — so the
+/// wording can change without changing what the test is about.
+class _UnmatchedLocationScreen extends StatelessWidget {
+  /// Creates the page for [location], with [onGoHome] as the way out of it.
+  const _UnmatchedLocationScreen({
+    required this.location,
+    required this.onGoHome,
+  });
+
+  /// The location the user asked for, which no route in the table matches.
+  ///
+  /// Shown as written. A page that said only "not found" would leave a user on the web with no
+  /// idea which of the address they typed was wrong.
+  final String location;
+
+  /// Called when the user takes the way home.
+  ///
+  /// The router decides what going home means; this page only offers it. That is what keeps the
+  /// `go`-versus-`push` choice in one place, next to the table it is a consequence of.
+  final VoidCallback onGoHome;
+
+  /// Names the location that matched nothing, and offers home under it.
+  ///
+  /// No spacing, colour or type is set here: `no-raw-design-values` fails a literal added under
+  /// `lib/`, and there is no token this page needs that the theme does not already give it.
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              'No screen at $location',
+              key: const ValueKey<String>('unmatchedLocation'),
+            ),
+            ElevatedButton(
+              key: const ValueKey<String>('goHomeButton'),
+              onPressed: onGoHome,
+              child: const Text('Go home'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
