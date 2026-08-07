@@ -35,6 +35,11 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+  # Navigation (PRJ-0001, which authorises this dependency in its `allows_deps`). Used in one
+  # place, the route table in `lib/app/app.dart`; the screens navigate by the paths in
+  # `lib/app/routes.dart` and never construct a route.
+  go_router: ^17.2.3
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
