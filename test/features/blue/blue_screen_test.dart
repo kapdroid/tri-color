@@ -28,7 +28,15 @@ void main() {
   testWidgets('the blue screen fills the body with the blue surface colour', (
     tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: BlueScreen()));
+    // Built with a key made at run time, and so *not* `const BlueScreen()`. Two reasons, and
+    // both matter. The key is what the rect assertion below measures against: the fill has to
+    // cover the screen this test put on stage, and `find.byType` would happily measure a
+    // different instance if one ever appeared. And `const` is not free here — Dart canonicalises
+    // a const invocation at compile time, so a const-folded construction site never runs the
+    // constructor at all and its coverage reads as executed or not depending on the run
+    // (kapdroid-workspace-23w). A key the compiler cannot fold makes the construction real.
+    final Key screen = UniqueKey();
+    await tester.pumpWidget(MaterialApp(home: BlueScreen(key: screen)));
 
     // `.color` off the ColoredBox is what the acceptance suite reads to tell the three screens
     // apart, so it is what this asserts. A Container with a BoxDecoration would already have
@@ -39,8 +47,8 @@ void main() {
     // be found and would still have the right colour while painting a 48×48 square.
     expect(
       tester.getRect(_surface),
-      tester.getRect(find.byType(Scaffold)),
-      reason: 'the fill should cover the whole body, corner to corner',
+      tester.getRect(find.byKey(screen)),
+      reason: 'the fill should cover the whole screen, corner to corner',
     );
   });
 
