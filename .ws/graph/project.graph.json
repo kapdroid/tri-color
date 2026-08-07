@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "head": "fc31aa8c061959a8137e90b249cc879a89a87584",
+  "head": "5e567ec78620bf71a856868f69288fe20db501ff",
   "stacks": [
     "flutter"
   ],
@@ -137,7 +137,7 @@
       "file": "lib/app/routes.dart",
       "line": 15,
       "feature": "app",
-      "summary": "The named routes of the tricolor app.  A namespace rather than a type: `abstract final class` cannot be instantiated, extended,"
+      "summary": "The named routes of the tricolor app.  A namespace rather than a type: `abstract final class` cannot be instantiated, extended, implemented or mixed in, so these four strings have exactly one definiti"
     },
     {
       "id": "symbol:lib/features/blue/presentation/blue_screen.dart::BlueScreen",
