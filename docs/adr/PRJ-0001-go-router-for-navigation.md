@@ -5,6 +5,9 @@ date: 2026-08-07
 title: go_router for navigation
 scope: "lib/**"
 enforced_by: stacks/flutter conditional `flow-for-new-route` (route_added)
+# The dependency this decision authorises. `no-undeclared-dep` accepts it because the decision
+# was taken, rather than because each bead acting on the decision re-declares it by hand.
+allows_deps: [go_router]
 supersedes:
 superseded_by:
 ---
