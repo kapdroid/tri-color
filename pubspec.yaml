@@ -39,6 +39,11 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 
+  # Drives the app on a real device for the acceptance tier (ADR-0006). The flow graph under
+  # integration_test/ needs its binding; nothing in lib/ does.
+  integration_test:
+    sdk: flutter
+
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
   # activated in the `analysis_options.yaml` file located at the root of your
