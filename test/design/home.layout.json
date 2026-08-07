@@ -1,0 +1,26 @@
+{
+  "bead": "kapdroid-workspace-7yi.4",
+  "expect": ["redButton", "greenButton", "blueButton"],
+  "tolerance": 1,
+  "layout": [
+    { "order": ["redButton", "greenButton", "blueButton"] },
+    { "visible": ["redButton", "greenButton", "blueButton"] },
+    { "alignedCenterX": ["redButton", "greenButton", "blueButton"] },
+    {
+      "gap": {
+        "from": "redButton",
+        "to": "greenButton",
+        "value": 24,
+        "tolerance": 1
+      }
+    },
+    {
+      "gap": {
+        "from": "greenButton",
+        "to": "blueButton",
+        "value": 24,
+        "tolerance": 1
+      }
+    }
+  ]
+}
