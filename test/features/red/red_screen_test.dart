@@ -38,17 +38,30 @@ void main() {
   testWidgets('the red screen fills the body with the red surface colour', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: RedScreen()));
+    // Keyed with a key built at run time, so the screen is genuinely constructed here. A
+    // `const RedScreen()` inside a `const MaterialApp` is canonicalised at compile time and its
+    // constructor never runs; a `UniqueKey` cannot be folded into a constant.
+    final Key screen = UniqueKey();
+    await tester.pumpWidget(MaterialApp(home: RedScreen(key: screen)));
 
-    expect(_surface, findsOneWidget);
+    // Under that key, not merely somewhere in the tree: the fill has to belong to *this* screen
+    // for its colour and its rect to say anything about the screen. It also pins that
+    // `RedScreen` hands the key it is given to `super` — which is how the app shell, and any
+    // later list of screens, will address it.
+    final Finder surface = find.descendant(
+      of: find.byKey(screen),
+      matching: _surface,
+    );
+    expect(surface, findsOneWidget);
+
     // Identity with the token, not a colour that happens to look the same: a hex literal
     // copied out of the token file would satisfy a "looks red" test while having silently
     // stopped tracking it.
-    expect(tester.widget<ColoredBox>(_surface).color, Tokens.redSurface);
+    expect(tester.widget<ColoredBox>(surface).color, Tokens.redSurface);
 
-    // The whole body, not a patch of it. This screen has no AppBar, so the Scaffold's rect is
+    // The whole body, not a patch of it. This screen has no AppBar, so the screen's own rect is
     // its body's rect, and the fill covers all of it.
-    expect(tester.getRect(_surface), tester.getRect(find.byType(Scaffold)));
+    expect(tester.getRect(surface), tester.getRect(find.byKey(screen)));
   });
 
   // A2 of the epic: "each colour screen is filled edge to edge". Two viewports, because a
