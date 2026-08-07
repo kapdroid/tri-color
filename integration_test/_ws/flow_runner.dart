@@ -125,11 +125,15 @@ class FlowGraph {
         issues.add('edge "${edge.does}" lands on undeclared node ${edge.to}');
       }
     }
-    if (!declared.contains(root)) issues.add('root $root is not a declared node');
+    if (!declared.contains(root)) {
+      issues.add('root $root is not a declared node');
+    }
 
     for (final node in nodes) {
       if (node.id != root && pathTo(node.id) == null) {
-        issues.add('node ${node.id} is unreachable from $root — no edge leads to it');
+        issues.add(
+          'node ${node.id} is unreachable from $root — no edge leads to it',
+        );
       }
     }
     return issues;
@@ -170,12 +174,22 @@ void runFlowGraph(FlowGraph graph, {required void Function() launch}) {
       for (final step in path) {
         await step.action(tester);
         await tester.pumpAndSettle();
-        await _arrive(tester, graph.node(step.to), step.to, 'walking to ${edge.from}');
+        await _arrive(
+          tester,
+          graph.node(step.to),
+          step.to,
+          'walking to ${edge.from}',
+        );
       }
 
       await edge.action(tester);
       await tester.pumpAndSettle();
-      await _arrive(tester, graph.node(edge.to), edge.to, 'after "${edge.does}"');
+      await _arrive(
+        tester,
+        graph.node(edge.to),
+        edge.to,
+        'after "${edge.does}"',
+      );
     });
   }
 }
@@ -187,12 +201,17 @@ Future<void> _arrive(
   String context,
 ) async {
   final looksLike = node?.looksLike;
-  if (looksLike == null) return; // declared without an invariant; `problems()` cannot see this
+  // Declared without an invariant; `problems()` cannot see this.
+  if (looksLike == null) {
+    return;
+  }
   try {
     await looksLike(tester);
   } on TestFailure catch (failure) {
     // Re-thrown with where it happened. Without this the report says "expected one widget,
     // found none" with no indication of which node was expected or how the app got there.
-    fail('$context: expected to be at $id, but it does not look like $id\n${failure.message}');
+    fail(
+      '$context: expected to be at $id, but it does not look like $id\n${failure.message}',
+    );
   }
 }

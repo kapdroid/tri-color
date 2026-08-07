@@ -42,7 +42,8 @@ class Placed {
   double get centerY => rect.center.dy;
 
   @override
-  String toString() => '$name(${rect.left.toStringAsFixed(1)},'
+  String toString() =>
+      '$name(${rect.left.toStringAsFixed(1)},'
       '${rect.top.toStringAsFixed(1)} ${rect.width.toStringAsFixed(1)}×'
       '${rect.height.toStringAsFixed(1)})';
 }
@@ -57,14 +58,16 @@ class LayoutContract {
   });
 
   factory LayoutContract.fromJson(Map<String, dynamic> json) => LayoutContract(
-        bead: json['bead'] as String? ?? '',
-        expect: (json['expect'] as List<dynamic>? ?? const []).cast<String>(),
-        rules: (json['layout'] as List<dynamic>? ?? const []).cast<Map<String, dynamic>>(),
-        tolerance: (json['tolerance'] as num? ?? 1).toDouble(),
-      );
+    bead: json['bead'] as String? ?? '',
+    expect: (json['expect'] as List<dynamic>? ?? const []).cast<String>(),
+    rules: (json['layout'] as List<dynamic>? ?? const [])
+        .cast<Map<String, dynamic>>(),
+    tolerance: (json['tolerance'] as num? ?? 1).toDouble(),
+  );
 
-  factory LayoutContract.fromFile(String path) =>
-      LayoutContract.fromJson(jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>);
+  factory LayoutContract.fromFile(String path) => LayoutContract.fromJson(
+    jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>,
+  );
 
   final String bead;
   final List<String> expect;
@@ -117,7 +120,8 @@ bool _isClipped(RenderBox box, Rect rect) {
     if (node is RenderBox && node.hasSize) {
       final origin = node.localToGlobal(Offset.zero);
       final bounds = origin & node.size;
-      final isClipper = node is RenderClipRect ||
+      final isClipper =
+          node is RenderClipRect ||
           node is RenderClipRRect ||
           node is RenderClipOval ||
           node is RenderClipPath;
@@ -150,7 +154,11 @@ void assertContract(WidgetTester tester, LayoutContract contract) {
   }
 }
 
-String? _check(Map<String, dynamic> rule, Map<String, Placed> placed, double tolerance) {
+String? _check(
+  Map<String, dynamic> rule,
+  Map<String, Placed> placed,
+  double tolerance,
+) {
   Placed? at(String key) => placed[rule[key] as String? ?? ''];
 
   if (rule.containsKey('order')) {
@@ -188,14 +196,14 @@ String? _check(Map<String, dynamic> rule, Map<String, Placed> placed, double tol
     final key = rule.containsKey('alignedCenterX')
         ? 'alignedCenterX'
         : rule.containsKey('alignedLeft')
-            ? 'alignedLeft'
-            : 'alignedRight';
+        ? 'alignedLeft'
+        : 'alignedRight';
     final names = (rule[key] as List<dynamic>).cast<String>();
     double edge(Placed p) => key == 'alignedCenterX'
         ? p.centerX
         : key == 'alignedLeft'
-            ? p.left
-            : p.right;
+        ? p.left
+        : p.right;
     final first = placed[names.first]!;
     for (final name in names.skip(1)) {
       final other = placed[name]!;
