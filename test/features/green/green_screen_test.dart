@@ -23,9 +23,20 @@ void main() {
   testWidgets('the green screen fills the body with the green surface colour', (
     WidgetTester tester,
   ) async {
-    await tester.pumpWidget(const MaterialApp(home: GreenScreen()));
+    // Keyed with a key made at run time, so the screen is really constructed here. A `const
+    // GreenScreen()` inside a `const MaterialApp` is canonicalised by the compiler and its
+    // constructor never runs, which left the screen's only construction site unexecuted
+    // (kapdroid-workspace-23w). A `UniqueKey` cannot be folded into a constant.
+    final Key screen = UniqueKey();
+    await tester.pumpWidget(MaterialApp(home: GreenScreen(key: screen)));
 
-    final Finder surface = find.byKey(const ValueKey<String>('greenSurface'));
+    // Under that key, not merely somewhere in the tree: the surface has to belong to this
+    // screen for its colour and its size to say anything about the screen. It also pins that
+    // `GreenScreen` forwards the key it is given, which is how the app shell will address it.
+    final Finder surface = find.descendant(
+      of: find.byKey(screen),
+      matching: find.byKey(const ValueKey<String>('greenSurface')),
+    );
     expect(surface, findsOneWidget);
     expect(tester.widget<ColoredBox>(surface).color, Tokens.greenSurface);
 
