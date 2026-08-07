@@ -114,23 +114,58 @@ Map<String, Placed> resolve(WidgetTester tester, List<String> names) {
   return placed;
 }
 
+/// Whether anything cuts this rect off — wholly or in part.
+///
+/// Three things were wrong with the first version of this, and each let a real bug through.
+///
+/// **It asked for overlap, not containment.** A button half below a clip boundary overlapped
+/// it, so it counted as visible. Half a button is not a visible button.
+///
+/// **It knew four `RenderClip*` types and nothing else** — while the doc comment on
+/// `Placed.clipped` names `RenderFlex overflow` as "the commonest real UI bug there is". A
+/// `Column` that overflows paints its last child past its own bounds; that child is exactly
+/// what a layout contract exists to catch, and this walked straight past it.
+///
+/// **It never looked at the view.** Nothing painted below the bottom of the screen is visible,
+/// whatever its ancestors say. On a 320x150 view the tricolor contract passed with a button
+/// 42pt under the fold — found by a verifier reading the test, not by the contract.
 bool _isClipped(RenderBox box, Rect rect) {
+  Rect? outermost;
   RenderObject? node = box.parent;
+
   while (node != null) {
     if (node is RenderBox && node.hasSize) {
-      final origin = node.localToGlobal(Offset.zero);
-      final bounds = origin & node.size;
-      final isClipper =
-          node is RenderClipRect ||
+      final bounds = node.localToGlobal(Offset.zero) & node.size;
+      outermost = bounds;
+
+      // A flex is not a clipper — Flutter paints the overflow and stripes it in debug — but a
+      // child outside a flex's bounds IS the overflow bug, so it bounds this question in the
+      // way that matters.
+      final bounding = node is RenderClipRect ||
           node is RenderClipRRect ||
           node is RenderClipOval ||
-          node is RenderClipPath;
-      if (isClipper && !bounds.overlaps(rect)) return true;
+          node is RenderClipPath ||
+          node is RenderFlex;
+      if (bounding && !_contains(bounds, rect)) return true;
     }
     node = node.parent;
   }
-  return false;
+
+  // The outermost sized ancestor is the view, and it bounds everything whether or not it
+  // clips. This is what the 320x150 case needed: a `Column` overflowing a small screen paints
+  // its last button 42pt below the fold, and every ancestor in between is happy.
+  return outermost != null && !_contains(outermost, rect);
 }
+
+/// Containment with the contract's own tolerance for floating point, not `Rect.contains`.
+///
+/// Sub-pixel rounding puts a full-bleed surface a hundredth of a point outside its parent
+/// often enough that exact containment would report every one of them clipped.
+bool _contains(Rect outer, Rect inner) =>
+    inner.left >= outer.left - 0.01 &&
+    inner.top >= outer.top - 0.01 &&
+    inner.right <= outer.right + 0.01 &&
+    inner.bottom <= outer.bottom + 0.01;
 
 /// Assert every rule in the contract. Reports all failures, not the first.
 ///
