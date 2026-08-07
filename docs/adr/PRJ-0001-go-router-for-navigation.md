@@ -14,11 +14,24 @@ superseded_by:
 
 ## Decision
 
-Navigation uses **go_router**. Routes are declared in one place, `lib/app/routes.dart`, as
-`GoRoute` entries with literal `path:` strings. Screens do not construct routes; they navigate
-by name.
+Navigation uses **go_router**, in two files with one job each:
 
-`pubspec.yaml` gains `go_router`, declared on the bead that adds it.
+- `lib/app/routes.dart` holds the route **paths**, and nothing else — no table, no builders, no
+  screen imports. Every lane imports it read-only, so it must not depend on any screen.
+- `lib/app/app.dart` holds the `GoRoute` **table**, with **literal `path:` strings**.
+
+Screens do not construct routes; they navigate by name, and they push rather than replace — a
+`context.go` leaves nothing beneath a screen for its own back control to pop to.
+
+`pubspec.yaml` gains `go_router`, and this decision authorises it: see `allows_deps` above,
+which is what `no-undeclared-dep` reads.
+
+**The literal strings are not a style preference.** `route_names` extracts a route by matching
+`path: '/red'`; `path: Routes.red` yields nothing, so `screen_flow_coverage` and
+`flow.route_classes` both see an empty route set and `no-unmapped-affordance` has nothing to
+check. The pin in `test/app/app_test.dart` is what keeps the two files honest: it asserts each
+literal equals its `Routes` constant, so a drift fails a test instead of silently breaking the
+landed acceptance edges.
 
 ## Context
 

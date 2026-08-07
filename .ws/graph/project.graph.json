@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "head": "fc31aa8c061959a8137e90b249cc879a89a87584",
+  "stacks": [
+    "flutter"
+  ],
+  "nodes": [
+    {
+      "id": "module:integration_test/flow_test.dart",
+      "kind": "test",
+      "name": "flow_test",
+      "file": "integration_test/flow_test.dart"
+    },
+    {
+      "id": "module:integration_test/flows/tricolor.dart",
+      "kind": "test",
+      "name": "tricolor",
+      "file": "integration_test/flows/tricolor.dart"
+    },
+    {
+      "id": "module:lib/app/app.dart",
+      "kind": "module",
+      "name": "app",
+      "file": "lib/app/app.dart",
+      "feature": "app"
+    },
+    {
+      "id": "module:lib/app/routes.dart",
+      "kind": "module",
+      "name": "routes",
+      "file": "lib/app/routes.dart",
+      "feature": "app"
+    },
+    {
+      "id": "module:lib/features/blue/presentation/blue_screen.dart",
+      "kind": "module",
+      "name": "blue_screen",
+      "file": "lib/features/blue/presentation/blue_screen.dart",
+      "feature": "blue"
+    },
+    {
+      "id": "module:lib/features/green/presentation/green_screen.dart",
+      "kind": "module",
+      "name": "green_screen",
+      "file": "lib/features/green/presentation/green_screen.dart",
+      "feature": "green"
+    },
+    {
+      "id": "module:lib/features/home/presentation/home_screen.dart",
+      "kind": "module",
+      "name": "home_screen",
+      "file": "lib/features/home/presentation/home_screen.dart",
+      "feature": "home"
+    },
+    {
+      "id": "module:lib/features/red/presentation/red_screen.dart",
+      "kind": "module",
+      "name": "red_screen",
+      "file": "lib/features/red/presentation/red_screen.dart",
+      "feature": "red"
+    },
+    {
+      "id": "module:lib/main.dart",
+      "kind": "module",
+      "name": "main",
+      "file": "lib/main.dart",
+      "feature": "main.dart"
+    },
+    {
+      "id": "module:lib/theme/tokens.dart",
+      "kind": "module",
+      "name": "tokens",
+      "file": "lib/theme/tokens.dart",
+      "feature": "theme"
+    },
+    {
+      "id": "module:test/app/app_test.dart",
+      "kind": "test",
+      "name": "app_test",
+      "file": "test/app/app_test.dart"
+    },
+    {
+      "id": "module:test/app/routes_test.dart",
+      "kind": "test",
+      "name": "routes_test",
+      "file": "test/app/routes_test.dart"
+    },
+    {
+      "id": "module:test/design/home_layout_test.dart",
+      "kind": "test",
+      "name": "home_layout_test",
+      "file": "test/design/home_layout_test.dart"
+    },
+    {
+      "id": "module:test/features/blue/blue_screen_test.dart",
+      "kind": "test",
+      "name": "blue_screen_test",
+      "file": "test/features/blue/blue_screen_test.dart"
+    },
+    {
+      "id": "module:test/features/green/green_screen_test.dart",
+      "kind": "test",
+      "name": "green_screen_test",
+      "file": "test/features/green/green_screen_test.dart"
+    },
+    {
+      "id": "module:test/features/home/home_screen_test.dart",
+      "kind": "test",
+      "name": "home_screen_test",
+      "file": "test/features/home/home_screen_test.dart"
+    },
+    {
+      "id": "module:test/features/red/red_screen_test.dart",
+      "kind": "test",
+      "name": "red_screen_test",
+      "file": "test/features/red/red_screen_test.dart"
+    },
+    {
+      "id": "module:test/theme/tokens_test.dart",
+      "kind": "test",
+      "name": "tokens_test",
+      "file": "test/theme/tokens_test.dart"
+    },
+    {
+      "id": "symbol:lib/app/app.dart::TricolorApp",
+      "kind": "widget",
+      "name": "TricolorApp",
+      "file": "lib/app/app.dart",
+      "line": 36,
+      "feature": "app",
+      "summary": "The tricolor app: the home screen over the three colour routes, navigated by go_router.  Stateful only to own the [GoRouter] for the lifetime of one mounted app. A router built in `build` is rebuilt o"
+    },
+    {
+      "id": "symbol:lib/app/routes.dart::Routes",
+      "kind": "namespace",
+      "name": "Routes",
+      "file": "lib/app/routes.dart",
+      "line": 15,
+      "feature": "app",
+      "summary": "The named routes of the tricolor app.  A namespace rather than a type: `abstract final class` cannot be instantiated, extended,"
+    },
+    {
+      "id": "symbol:lib/features/blue/presentation/blue_screen.dart::BlueScreen",
+      "kind": "widget",
+      "name": "BlueScreen",
+      "file": "lib/features/blue/presentation/blue_screen.dart",
+      "line": 19,
+      "feature": "blue",
+      "summary": "The screen behind the `/blue` route, filled with [Tokens.blueSurface].  The fill is a [ColoredBox] keyed `blueSurface`, not a [Container] with a [BoxDecoration] and not a themed `Scaffold.backgroundCo"
+    },
+    {
+      "id": "symbol:lib/features/green/presentation/green_screen.dart::GreenScreen",
+      "kind": "widget",
+      "name": "GreenScreen",
+      "file": "lib/features/green/presentation/green_screen.dart",
+      "line": 19,
+      "feature": "green",
+      "summary": "The screen behind the `/green` route: a full-bleed green surface with a back control.  Route-agnostic on purpose. It never names its own path and never constructs a route \u2014 the route table belongs to "
+    },
+    {
+      "id": "symbol:lib/features/home/presentation/home_screen.dart::HomeScreen",
+      "kind": "widget",
+      "name": "HomeScreen",
+      "file": "lib/features/home/presentation/home_screen.dart",
+      "line": 25,
+      "feature": "home",
+      "summary": "The home screen: one button per colour route, stacked with an equal gap between each pair.  The three buttons are keyed `redButton`, `greenButton` and `blueButton`, top to bottom. Those names are froz"
+    },
+    {
+      "id": "symbol:lib/features/red/presentation/red_screen.dart::RedScreen",
+      "kind": "widget",
+      "name": "RedScreen",
+      "file": "lib/features/red/presentation/red_screen.dart",
+      "line": 22,
+      "feature": "red",
+      "summary": "The `/red` route: a screen filled edge to edge with [Tokens.redSurface].  It knows nothing about how it was reached. The back control pops whatever route is on top, so the same screen works under the "
+    },
+    {
+      "id": "symbol:lib/theme/tokens.dart::Tokens",
+      "kind": "namespace",
+      "name": "Tokens",
+      "file": "lib/theme/tokens.dart",
+      "line": 15,
+      "feature": "theme",
+      "summary": "The colour and spacing tokens of the tricolor app.  A namespace rather than a type, declared the way the Flutter SDK declares `Colors` and `Icons`: `abstract final class` cannot be instantiated, exten"
+    }
+  ],
+  "edges": [
+    {
+      "src": "module:integration_test/flow_test.dart",
+      "dst": "module:integration_test/flows/tricolor.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:integration_test/flow_test.dart",
+      "dst": "module:lib/main.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:lib/app/app.dart",
+      "dst": "module:lib/app/routes.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:lib/app/app.dart",
+      "dst": "module:lib/features/blue/presentation/blue_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:lib/app/app.dart",
+      "dst": "module:lib/features/green/presentation/green_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:lib/app/app.dart",
+      "dst": "module:lib/features/home/presentation/home_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:lib/app/app.dart",
+      "dst": "module:lib/features/red/presentation/red_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:lib/features/blue/presentation/blue_screen.dart",
+      "dst": "module:lib/theme/tokens.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:lib/features/green/presentation/green_screen.dart",
+      "dst": "module:lib/theme/tokens.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:lib/features/home/presentation/home_screen.dart",
+      "dst": "module:lib/app/routes.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:lib/features/home/presentation/home_screen.dart",
+      "dst": "module:lib/theme/tokens.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:lib/features/red/presentation/red_screen.dart",
+      "dst": "module:lib/theme/tokens.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:lib/main.dart",
+      "dst": "module:lib/app/app.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/app/app_test.dart",
+      "dst": "module:lib/app/app.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/app/app_test.dart",
+      "dst": "module:lib/app/routes.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/app/app_test.dart",
+      "dst": "module:lib/features/blue/presentation/blue_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/app/app_test.dart",
+      "dst": "module:lib/features/green/presentation/green_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/app/app_test.dart",
+      "dst": "module:lib/features/home/presentation/home_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/app/app_test.dart",
+      "dst": "module:lib/features/red/presentation/red_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/app/app_test.dart",
+      "dst": "module:lib/main.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/app/routes_test.dart",
+      "dst": "module:lib/app/routes.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/design/home_layout_test.dart",
+      "dst": "module:lib/features/home/presentation/home_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/design/home_layout_test.dart",
+      "dst": "module:lib/theme/tokens.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/features/blue/blue_screen_test.dart",
+      "dst": "module:lib/app/routes.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/features/blue/blue_screen_test.dart",
+      "dst": "module:lib/features/blue/presentation/blue_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/features/blue/blue_screen_test.dart",
+      "dst": "module:lib/theme/tokens.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/features/green/green_screen_test.dart",
+      "dst": "module:lib/app/routes.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/features/green/green_screen_test.dart",
+      "dst": "module:lib/features/green/presentation/green_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/features/green/green_screen_test.dart",
+      "dst": "module:lib/theme/tokens.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/features/home/home_screen_test.dart",
+      "dst": "module:lib/app/routes.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/features/home/home_screen_test.dart",
+      "dst": "module:lib/features/home/presentation/home_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/features/red/red_screen_test.dart",
+      "dst": "module:lib/features/red/presentation/red_screen.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/features/red/red_screen_test.dart",
+      "dst": "module:lib/theme/tokens.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:test/theme/tokens_test.dart",
+      "dst": "module:lib/theme/tokens.dart",
+      "kind": "imports"
+    },
+    {
+      "src": "module:integration_test/flows/tricolor.dart",
+      "dst": "module:integration_test/flow_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/app/app.dart",
+      "dst": "module:test/app/app_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/app/routes.dart",
+      "dst": "module:test/app/app_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/app/routes.dart",
+      "dst": "module:test/app/routes_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/app/routes.dart",
+      "dst": "module:test/features/blue/blue_screen_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/app/routes.dart",
+      "dst": "module:test/features/green/green_screen_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/app/routes.dart",
+      "dst": "module:test/features/home/home_screen_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/features/blue/presentation/blue_screen.dart",
+      "dst": "module:test/app/app_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/features/blue/presentation/blue_screen.dart",
+      "dst": "module:test/features/blue/blue_screen_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/features/green/presentation/green_screen.dart",
+      "dst": "module:test/app/app_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/features/green/presentation/green_screen.dart",
+      "dst": "module:test/features/green/green_screen_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/features/home/presentation/home_screen.dart",
+      "dst": "module:test/app/app_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/features/home/presentation/home_screen.dart",
+      "dst": "module:test/design/home_layout_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/features/home/presentation/home_screen.dart",
+      "dst": "module:test/features/home/home_screen_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/features/red/presentation/red_screen.dart",
+      "dst": "module:test/app/app_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/features/red/presentation/red_screen.dart",
+      "dst": "module:test/features/red/red_screen_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/main.dart",
+      "dst": "module:integration_test/flow_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/main.dart",
+      "dst": "module:test/app/app_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/theme/tokens.dart",
+      "dst": "module:test/design/home_layout_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/theme/tokens.dart",
+      "dst": "module:test/features/blue/blue_screen_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/theme/tokens.dart",
+      "dst": "module:test/features/green/green_screen_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/theme/tokens.dart",
+      "dst": "module:test/features/red/red_screen_test.dart",
+      "kind": "tested_by"
+    },
+    {
+      "src": "module:lib/theme/tokens.dart",
+      "dst": "module:test/theme/tokens_test.dart",
+      "kind": "tested_by"
+    }
+  ]
+}
