@@ -83,6 +83,58 @@ void main() {
     }
   });
 
+  // What "edge to edge" actually means once there is a status bar in the way: the colour under
+  // the system chrome, the control inside it. Neither test above can say so — both pump under
+  // the default test view, whose padding is `EdgeInsets.zero`, and with no padding a `SafeArea`
+  // *inside* the fill and a `SafeArea` wrapped *around* it lay out identically. Both arrangements
+  // pass, so nothing pins the one this screen documents. A view that reports non-zero padding is
+  // the only arrangement in which the two shapes differ, and therefore the only one that can fail.
+  testWidgets('the fill runs under the safe area', (WidgetTester tester) async {
+    // The system chrome the fill has to run under. Any non-zero pair would do; these are a
+    // notched phone's, so a failure reads as the shape it would take on a real device.
+    const double statusBar = 44;
+    const double homeIndicator = 34;
+    const Size viewSize = Size(400, 800);
+
+    addTearDown(tester.view.reset);
+    // A device pixel ratio of 1 makes the physical pixels below logical ones, so the numbers in
+    // this test are the numbers the layout uses.
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = viewSize;
+    tester.view.padding = const FakeViewPadding(
+      top: statusBar,
+      bottom: homeIndicator,
+    );
+
+    final Key screen = UniqueKey();
+    await tester.pumpWidget(MaterialApp(home: RedScreen(key: screen)));
+
+    final Finder surface = find.descendant(
+      of: find.byKey(screen),
+      matching: _surface,
+    );
+
+    // Corner to corner of the *view*, not of the safe region. A `SafeArea` wrapped around the
+    // fill would inset this rect by exactly the padding set above — top 44, bottom 34 — so this
+    // is the assertion that tells the two arrangements apart.
+    expect(
+      tester.getRect(surface),
+      Offset.zero & viewSize,
+      reason:
+          'the red should run under the status bar and the home indicator, not stop at them',
+    );
+
+    // ...while the control is still held inside the safe region, because the `SafeArea` sits
+    // under the colour rather than over it. This half also keeps the half above honest: were the
+    // padding never to reach the screen, the back control would sit at the very top of the view
+    // and this would fail rather than the rect assertion passing vacuously.
+    expect(
+      tester.getRect(_backControl).top,
+      statusBar,
+      reason: 'the fill goes under the status bar; the control must not',
+    );
+  });
+
   testWidgets('the back control pops the red screen', (
     WidgetTester tester,
   ) async {
