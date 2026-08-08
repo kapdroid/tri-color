@@ -4,7 +4,10 @@ status: accepted
 date: 2026-08-08
 title: A colour screen's back control is centred
 scope: "lib/features/**"
-enforced_by: each screen's layout contract, via the control's declared region
+enforced_by: >
+  the back control is centred, per screen — test/features/{red,green,blue}/*_screen_test.dart.
+  Named as prose because there is no lint or graph constraint behind it; a reviewer reading
+  effective.yaml sees a claim, not a check.
 supersedes:
 superseded_by:
 ---
@@ -49,6 +52,11 @@ Without one it promotes "three screens, three arrangements" to the status of a r
   already does it.
 - Chrome-immunity becomes structural rather than asserted. A centred control cannot be under
   the status bar, so there is nothing left to get wrong — which is the point of choosing it.
+- **Each screen needs a test that fails when its control leaves the centre.** Stated as a
+  consequence because the first version of this ADR named a per-screen *layout contract* as its
+  enforcement, and no such contract exists — `test/design/` holds only the home screen's. A
+  decision naming a mechanism that is not there is worse than one naming none: it reads as
+  covered. The widget tests are what actually hold this, so they are what it names.
 - The six landed acceptance edges are untouched: they find the control by key, and the key does
   not move.
 
