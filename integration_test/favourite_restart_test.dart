@@ -64,9 +64,40 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     app.main();
     await tester.pumpAndSettle();
+    await _pumpUntilFound(tester, _markUnder('greenButton'));
 
+    // Exactly one mark, and it is green's — the same pair `_homeMarking` asserts on every
+    // `/-favourite-*` node in the flow fragment. Without the first line an app that came back
+    // from a relaunch marking all three colours would satisfy A4's named evidence.
+    expect(_key('favouriteMark'), findsOneWidget);
     expect(_markUnder('greenButton'), findsOneWidget);
   });
+}
+
+/// Pumps in real time until [finder] matches something, giving up after [timeout].
+///
+/// `pumpAndSettle` alone is not enough after the relaunch. It returns as soon as no frame is
+/// scheduled, and an app that has just been built, has asked the store for the favourite and is
+/// awaiting the answer schedules no frame at all — nothing is animating. So the settle can return
+/// while home still knows of no favourite, and the assertion reads a screen that has not been told
+/// yet. That is a race the app loses through no fault of its own: A4 would read red intermittently
+/// against a correct app, and the bead that mounts the store would spend a round hunting it.
+/// Whether the read is already resolved by then is a property of a store that does not exist yet
+/// — a file read, an `openDatabase`, or a platform-channel round trip on a loaded emulator all
+/// answer differently — so the wait is here rather than assumed away.
+///
+/// It gives up rather than throwing, deliberately: the caller's `expect` then fails on what is
+/// actually on screen, so a genuine regression is still reported as an assertion about the
+/// favourite and not as a timeout. Bounded, so a missing mark fails in seconds either way.
+Future<void> _pumpUntilFound(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 10),
+}) async {
+  final giveUpAt = DateTime.now().add(timeout);
+  while (finder.evaluate().isEmpty && DateTime.now().isBefore(giveUpAt)) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 /// The mark inside the control for the colour it belongs to — home's own green button here.
