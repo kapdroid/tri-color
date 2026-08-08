@@ -22,8 +22,12 @@ void main() {
     // frontmatter block: the title line above it also says "shared_preferences", so a search over
     // either would still pass with `allows_deps` deleted — which is the one state that breaks
     // every bead downstream.
+    //
+    // `contains` over a list is element equality, not substring, and that is the point: the gate
+    // waives a dependency on `name in waived`, so `allows_deps: [shared_preferences_android]`
+    // authorises nothing while reading as a superstring of what is needed.
     expect(
-      _field(frontmatter, 'allows_deps'),
+      _values(frontmatter, 'allows_deps'),
       contains('shared_preferences'),
       reason:
           'no-undeclared-dep accepts a new runtime dependency through a decision\'s '
@@ -45,7 +49,10 @@ void main() {
     // load-bearing and fail for different reasons: pubspec.yaml is the file the dependency is
     // actually added to, and lib/** is what carries the decision into all seven dependent beads'
     // effective.yaml rather than only the two that touch the manifest.
-    final scope = _field(frontmatter, 'scope');
+    //
+    // Per entry, again as the loader sees them: each scope entry is globbed as written, so
+    // `notlib/**` reaches nothing while still containing the string `lib/**`.
+    final scope = _values(frontmatter, 'scope');
     expect(
       scope,
       contains('pubspec.yaml'),
@@ -178,24 +185,75 @@ String _frontmatterOf(String text) {
 /// this bead, and one field lookup does not justify either. Reading to the next unindented line
 /// accepts both `allows_deps: [a, b]` and a block list, so reformatting the frontmatter does not
 /// fail a test that is about its content.
+///
+/// The key is required to be declared exactly once, because that is where a line scanner and the
+/// loader's `yaml.safe_load` disagree *silently*: on a duplicated key this would take the first
+/// and the loader takes the last, so a stale `allows_deps: [shared_preferences]` left above a
+/// later `allows_deps: []` would read here as authorising the dependency and at the gate as
+/// authorising nothing.
+///
+/// It is still the looser reader of the two — it cannot see malformed YAML at all, so an unclosed
+/// bracket reads fine here and makes `Adr.load` raise. Closing that gap means parsing YAML, which
+/// means the dependency this lane cannot add; it is carried as follow-up work rather than
+/// hand-rolled further here.
 String _field(String frontmatter, String key) {
-  final value = StringBuffer();
-  var inField = false;
+  final lines = frontmatter.split('\n');
+  final declarations = [
+    for (var i = 0; i < lines.length; i++)
+      if (lines[i].startsWith('$key:')) i,
+  ];
+  expect(
+    declarations,
+    hasLength(1),
+    reason:
+        '$key should be declared exactly once at the top level of the frontmatter; found '
+        '${declarations.length}. The loader takes the last occurrence and this takes the '
+        'first, so on more than one they can disagree about what the ADR authorises.',
+  );
 
-  for (final line in frontmatter.split('\n')) {
-    if (inField) {
-      // A new top-level key, or a comment, ends the value. Blank and indented lines continue it.
-      if (line.isNotEmpty && !line.startsWith(' ')) break;
-      value.writeln(line);
-      continue;
-    }
-    if (line.startsWith('$key:')) {
-      inField = true;
-      value.writeln(line.substring(key.length + 1));
-    }
+  final value = <String>[lines[declarations.single].substring(key.length + 1)];
+  // A new top-level key, or a comment, ends the value. Blank and indented lines continue it.
+  for (final line in lines.skip(declarations.single + 1)) {
+    if (line.isNotEmpty && !line.startsWith(' ')) break;
+    value.add(line);
   }
 
-  return value.toString();
+  return value.join('\n');
+}
+
+/// A list-valued frontmatter field, split into the entries the gate compares one by one.
+///
+/// Both fields read here are matched exactly downstream — `no-undeclared-dep` waives a dependency
+/// on `name in waived`, and `Adr.applies_to` globs each scope entry as written — so a substring
+/// test over the raw value passes on a strict superset of the expected string and proves nothing
+/// about the mechanism it guards.
+///
+/// Splits on the same commas `Adr.scopes` splits on, and accepts a flow sequence, a block list and
+/// a bare scalar so that reformatting the frontmatter still does not fail a test about content.
+List<String> _values(String frontmatter, String key) {
+  final raw = _field(frontmatter, key).trim();
+  final inner = raw.startsWith('[') && raw.endsWith(']')
+      ? raw.substring(1, raw.length - 1)
+      : raw;
+
+  return inner
+      .split(RegExp('[,\n]'))
+      .map(
+        (entry) => _unquoted(entry.trim().replaceFirst(RegExp(r'^-\s+'), '')),
+      )
+      .where((entry) => entry.isNotEmpty)
+      .toList();
+}
+
+/// One entry with its YAML quoting removed, since `"lib/**"` and `lib/**` are the same glob to
+/// the loader and would be two different strings to an equality test.
+String _unquoted(String entry) {
+  for (final quote in const ['"', "'"]) {
+    if (entry.length > 1 && entry.startsWith(quote) && entry.endsWith(quote)) {
+      return entry.substring(1, entry.length - 1);
+    }
+  }
+  return entry;
 }
 
 /// The state-axis alternatives, as the subject each bullet is about and the verdict it carries.
