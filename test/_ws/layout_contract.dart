@@ -55,15 +55,25 @@ class LayoutContract {
     required this.expect,
     required this.rules,
     this.tolerance = 1.0,
+    this.viewport,
   });
 
-  factory LayoutContract.fromJson(Map<String, dynamic> json) => LayoutContract(
-    bead: json['bead'] as String? ?? '',
-    expect: (json['expect'] as List<dynamic>? ?? const []).cast<String>(),
-    rules: (json['layout'] as List<dynamic>? ?? const [])
-        .cast<Map<String, dynamic>>(),
-    tolerance: (json['tolerance'] as num? ?? 1).toDouble(),
-  );
+  factory LayoutContract.fromJson(Map<String, dynamic> json) {
+    final size = json['viewport'] as Map<String, dynamic>?;
+    return LayoutContract(
+      bead: json['bead'] as String? ?? '',
+      expect: (json['expect'] as List<dynamic>? ?? const []).cast<String>(),
+      rules: (json['layout'] as List<dynamic>? ?? const [])
+          .cast<Map<String, dynamic>>(),
+      tolerance: (json['tolerance'] as num? ?? 1).toDouble(),
+      viewport: size == null
+          ? null
+          : Size(
+              (size['width'] as num).toDouble(),
+              (size['height'] as num).toDouble(),
+            ),
+    );
+  }
 
   factory LayoutContract.fromFile(String path) => LayoutContract.fromJson(
     jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>,
@@ -73,6 +83,19 @@ class LayoutContract {
   final List<String> expect;
   final List<Map<String, dynamic>> rules;
   final double tolerance;
+
+  /// The screen this contract is about, when it says.
+  ///
+  /// A layout rule is only worth anything at a size where it could fail. `visible` on a 192pt
+  /// column is vacuous at the 800x600 default test view — nothing can be pushed off it — and
+  /// the contract had no way to know or say which size it had been handed. So the strongest
+  /// rule in the harness was silently inert in the one place it was invoked, and strengthening
+  /// it changed nothing.
+  ///
+  /// Optional, because an existing contract that declares no size keeps working exactly as it
+  /// did. Declaring one turns the size from an accident of whichever `pumpWidget` ran into a
+  /// stated condition that is checked.
+  final Size? viewport;
 }
 
 /// Resolve every component the contract names.
@@ -173,6 +196,26 @@ bool _contains(Rect outer, Rect inner) =>
 /// An implementer that fixes one ordering problem only to be told about the next has been sent
 /// round a loop the tool could have collapsed.
 void assertContract(WidgetTester tester, LayoutContract contract) {
+  // Before anything is measured. A contract asserted at a size it was not written for reports
+  // on a layout nobody is shipping, and every rule in it is then about the wrong screen — the
+  // failures it does not report being the point rather than the ones it does.
+  final declared = contract.viewport;
+  if (declared != null) {
+    final actual = tester.view.physicalSize / tester.view.devicePixelRatio;
+    if ((actual.width - declared.width).abs() > contract.tolerance ||
+        (actual.height - declared.height).abs() > contract.tolerance) {
+      fail(
+        'layout contract ${contract.bead} declares a '
+        '${declared.width.toStringAsFixed(0)}x${declared.height.toStringAsFixed(0)} viewport '
+        'and was asserted at '
+        '${actual.width.toStringAsFixed(0)}x${actual.height.toStringAsFixed(0)}.\n'
+        'Rules such as `visible` cannot fail on a screen large enough to hold everything, so '
+        'a contract checked at the wrong size passes for a reason unrelated to the layout.\n'
+        'Pump at the declared size, or change the `viewport` the contract declares.',
+      );
+    }
+  }
+
   final placed = resolve(tester, contract.expect);
   final failures = <String>[];
 
