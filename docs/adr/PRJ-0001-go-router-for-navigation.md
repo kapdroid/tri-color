@@ -23,6 +23,13 @@ Navigation uses **go_router**, in two files with one job each:
 Screens do not construct routes; they navigate by name, and they push rather than replace — a
 `context.go` leaves nothing beneath a screen for its own back control to pop to.
 
+**The rule is about screens with a back control, and `go` is correct where there is none.** The
+`errorBuilder`'s unmatched-location page has no back control and nothing beneath it, so `push`
+there would leave the dead location one back gesture away; it uses `context.go(Routes.home)`
+and pins the difference with `expect(router.canPop(), isFalse)`. Written down here because the
+reasoning lived only in a code comment, where the next reader would have found an apparent
+violation of this ADR and no record that it was considered.
+
 `pubspec.yaml` gains `go_router`, and this decision authorises it: see `allows_deps` above,
 which is what `no-undeclared-dep` reads.
 
