@@ -52,6 +52,58 @@ void main() {
     );
   });
 
+  // Edge to edge once there is system chrome in the way. The test above cannot speak to it: it
+  // pumps under the default test view, whose padding is `EdgeInsets.zero`, so the fill's rect
+  // and the screen's rect coincide whether the colour runs under the status bar or is inset out
+  // of it. Both arrangements pass there, which is to say neither is pinned. A view that reports
+  // real padding is the only arrangement in which the two differ.
+  //
+  // Unlike red and green, this screen wraps nothing in a `SafeArea` — its control is centred and
+  // so is never near the chrome — so there is no inset content here to assert against, and this
+  // test deliberately does not pin where the control lands. The MediaQuery assertion takes that
+  // job instead: without it a view reporting no padding would make the rect below true under
+  // either arrangement, and the test would be the same do-nothing it was written to replace.
+  testWidgets('the fill runs under the safe area', (tester) async {
+    // Any non-zero padding would do; these are a notched phone's, so a failure reads as the
+    // shape it would take on a device.
+    const statusBar = 44.0;
+    const homeIndicator = 34.0;
+    const viewSize = Size(400, 800);
+
+    addTearDown(tester.view.reset);
+    // Ratio 1, so the physical pixels below are the logical ones the layout works in.
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = viewSize;
+    tester.view.padding = const FakeViewPadding(
+      top: statusBar,
+      bottom: homeIndicator,
+    );
+
+    final screen = UniqueKey();
+    await tester.pumpWidget(MaterialApp(home: BlueScreen(key: screen)));
+
+    final surface = find.descendant(of: find.byKey(screen), matching: _surface);
+
+    // The chrome really did reach the screen. Everything this test claims is about what the
+    // fill does with system padding, and a view that reports none has nothing to claim.
+    expect(
+      MediaQuery.of(tester.element(surface)).padding,
+      const EdgeInsets.only(top: statusBar, bottom: homeIndicator),
+      reason:
+          'without real padding the assertion below holds under either arrangement',
+    );
+
+    // Corner to corner of the *view*, chrome bands included. A `SafeArea` anywhere above this
+    // `ColoredBox` would inset the rect by exactly that padding, and that is the single
+    // difference between the arrangement this screen documents and the one it does not.
+    expect(
+      tester.getRect(surface),
+      Offset.zero & viewSize,
+      reason:
+          'the blue should run under the status bar and the home indicator, not stop at them',
+    );
+  });
+
   testWidgets('the back control pops the blue screen', (tester) async {
     final navigator = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
