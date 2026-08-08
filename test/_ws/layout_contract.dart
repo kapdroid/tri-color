@@ -104,6 +104,15 @@ class LayoutContract {
 /// that could not be evaluated — reads as a layout problem when it is actually a missing
 /// `Key`, and sends the implementer to the wrong file.
 Map<String, Placed> resolve(WidgetTester tester, List<String> names) {
+  // What the system paints over, in logical pixels. Read from the view rather than from a
+  // `MediaQuery` in the tree, because a `SafeArea` *consumes* the padding on its way down — so
+  // by the time it reaches a component the answer is zero, which is the opposite of what this
+  // question needs.
+  final view = tester.view;
+  final chrome = EdgeInsets.fromViewPadding(
+    view.padding,
+    view.devicePixelRatio,
+  );
   final placed = <String, Placed>{};
   final missing = <String>[];
 
@@ -123,7 +132,7 @@ Map<String, Placed> resolve(WidgetTester tester, List<String> names) {
     placed[name] = Placed(
       name,
       topLeft & box.size,
-      clipped: _isClipped(box, topLeft & box.size),
+      clipped: _isClipped(box, topLeft & box.size, chrome),
     );
   }
 
@@ -152,7 +161,7 @@ Map<String, Placed> resolve(WidgetTester tester, List<String> names) {
 /// **It never looked at the view.** Nothing painted below the bottom of the screen is visible,
 /// whatever its ancestors say. On a 320x150 view the tricolor contract passed with a button
 /// 42pt under the fold — found by a verifier reading the test, not by the contract.
-bool _isClipped(RenderBox box, Rect rect) {
+bool _isClipped(RenderBox box, Rect rect, EdgeInsets chrome) {
   Rect? outermost;
   RenderObject? node = box.parent;
 
@@ -178,7 +187,20 @@ bool _isClipped(RenderBox box, Rect rect) {
   // The outermost sized ancestor is the view, and it bounds everything whether or not it
   // clips. This is what the 320x150 case needed: a `Column` overflowing a small screen paints
   // its last button 42pt below the fold, and every ancestor in between is happy.
-  return outermost != null && !_contains(outermost, rect);
+  //
+  // Inset by the view's own padding, because "inside the view" is not the same question as
+  // "a finger can reach it". A button drawn under the navigation bar is inside the view, is
+  // unoccluded by any in-app widget, passes `hitTestable()`, and a driven `tester.tap()` on it
+  // succeeds — while on a device the system bar takes the touch. Flutter's hit testing
+  // resolves against the render tree and the view rect and never consults `MediaQuery.padding`,
+  // so nothing in a widget test notices unless something asks.
+  //
+  // Costs nothing where there is no chrome: a test that sets no `FakeViewPadding` reports
+  // `EdgeInsets.zero`, the inset is a no-op, and every existing contract keeps its exact
+  // meaning. Which is the point — this had to be free, or it would be opt-in, and an opt-in
+  // guard leaves the defect as the default.
+  if (outermost == null) return false;
+  return !_contains(chrome.deflateRect(outermost), rect);
 }
 
 /// Containment with the contract's own tolerance for floating point, not `Rect.contains`.
