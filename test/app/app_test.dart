@@ -125,6 +125,47 @@ void main() {
     }
   });
 
+  testWidgets('an unmatched location lands on a page that can get home', (
+    WidgetTester tester,
+  ) async {
+    // A location no `GoRoute` matches. Nothing in the app navigates here and no flow edge ends
+    // here — on the web it is one typo in the address bar, which is the only way a user reaches
+    // it and the reason it needs a screen at all.
+    const String unmatched = '/not-a-screen';
+
+    await tester.pumpWidget(TricolorApp(key: UniqueKey()));
+    await tester.pumpAndSettle();
+
+    // Held now rather than asked for after: `_routerOnHome` needs home mounted, and the point
+    // of the next line is that it is about to stop being.
+    final GoRouter router = _routerOnHome(tester);
+    router.go(unmatched);
+    await tester.pumpAndSettle();
+
+    // It names the problem. Without an `errorBuilder` this is go_router's own error page: the
+    // exception and a stack trace, with no `unmatchedLocation` on it and no way back.
+    expect(
+      find.byKey(const ValueKey<String>('unmatchedLocation')),
+      findsOneWidget,
+    );
+    // The location itself, not just some error copy — `textContaining` rather than `text` so
+    // the wording around it stays free to change.
+    expect(find.textContaining(unmatched), findsOneWidget);
+    expect(find.byType(HomeScreen), findsNothing);
+
+    // And it offers the way home, which is driven here rather than assumed: a button that named
+    // home and did nothing would satisfy every assertion above.
+    await tester.tap(find.byKey(const ValueKey<String>('goHomeButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(_routerOnHome(tester).state.matchedLocation, Routes.home);
+    // `go`, not `push`. Home replaced the location that matched nothing instead of stacking on
+    // top of it, so there is nothing left to go back to — a push would leave the dead location
+    // one back gesture away, which is the opposite of what this page is for.
+    expect(router.canPop(), isFalse);
+  });
+
   testWidgets('the route table declares exactly the Routes paths', (
     WidgetTester tester,
   ) async {
@@ -135,12 +176,27 @@ void main() {
     // literals so that the workspace's static readers can see them at all; this is what keeps
     // them one source of truth with `Routes` anyway. Renaming a constant, or adding a fifth
     // route with no constant behind it, fails here rather than on a device.
-    final List<String> paths = _routerOnHome(tester).configuration.routes
-        .whereType<GoRoute>()
-        .map((GoRoute route) => route.path)
-        .toList();
+    final List<String> paths = _declaredPaths(
+      _routerOnHome(tester).configuration.routes,
+    );
 
     expect(paths, <String>[Routes.home, Routes.red, Routes.green, Routes.blue]);
+
+    // What the recursion above buys, proved rather than described. This table is flat today, so
+    // a reader that stopped at the top level would agree with the assertion above and go on
+    // agreeing with it the moment the table stopped being flat — a nested route would be a
+    // fifth path with no `Routes` constant behind it and nothing here would say so. These two
+    // routes are a fixture, not routes of this app: they are never mounted and never reached.
+    expect(
+      _declaredPaths(<RouteBase>[
+        GoRoute(
+          path: '/parent',
+          builder: _nothing,
+          routes: <RouteBase>[GoRoute(path: 'child', builder: _nothing)],
+        ),
+      ]),
+      <String>['/parent', 'child'],
+    );
   });
 
   testWidgets('main() mounts the app the acceptance flows launch', (
@@ -156,6 +212,25 @@ void main() {
     expect(find.byType(HomeScreen), findsOneWidget);
   });
 }
+
+/// Every path a route table declares, parents first and each route's children after it.
+///
+/// `configuration.routes` is a tree, not a list: a `RouteBase` carries its own `routes`, so
+/// `whereType<GoRoute>()` over the top level alone reads a nested route as no route at all —
+/// and the pin that uses this exists precisely to catch a path the `Routes` constants do not
+/// have. `RouteBase.routesRecursively` is go_router's own walk of that tree; flattening it by
+/// hand here would be a second implementation of it to keep in step with the first.
+List<String> _declaredPaths(List<RouteBase> routes) =>
+    RouteBase.routesRecursively(
+      routes,
+    ).whereType<GoRoute>().map((GoRoute route) => route.path).toList();
+
+/// A builder for a route that exists only to be read, never to be shown.
+///
+/// `GoRoute` asserts that one of `builder`, `pageBuilder` or `redirect` is given, so the
+/// nested-route fixture needs something; nothing ever mounts it.
+Widget _nothing(BuildContext context, GoRouterState state) =>
+    const SizedBox.shrink();
 
 /// The mounted app's router, asked for through the home screen.
 ///
