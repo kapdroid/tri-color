@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "head": "10905f30752ee0b6fdaa3871bccdafe855ab4bdb",
+  "head": "4e97c04685d4f67a54020159c8d37d1456e5158e",
   "stacks": [
     "flutter"
   ],
@@ -126,7 +126,7 @@
       "kind": "widget",
       "name": "TricolorApp",
       "file": "lib/app/app.dart",
-      "line": 36,
+      "line": 43,
       "feature": "app",
       "summary": "The tricolor app: the home screen over the three colour routes, navigated by go_router.  Stateful only to own the [GoRouter] for the lifetime of one mounted app. A router built in `build` is rebuilt o"
     },
